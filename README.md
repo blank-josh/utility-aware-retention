@@ -1,132 +1,102 @@
-<div align="center">
-
 # Utility-Aware Retention for Time-Series Telemetry
 
-### A bounded-buffer eviction policy that prioritizes useful telemetry.
+> A simulation framework for comparing eviction policies under a bounded telemetry-buffer capacity.
 
-A Python research prototype comparing a utility-aware retention strategy with conventional cache and buffer-eviction policies for resource-constrained time-series systems.
+This project explores a utility-aware retention policy for resource-constrained time-series systems. Rather than retaining records only by arrival order or recent access, the proposed policy combines signals such as recency, access frequency, and record importance when choosing which record to evict.
 
-[Source Code](src/) · [Results](results/)
+## Why this problem matters
 
-</div>
+Telemetry streams can exceed the memory available on an edge device or bounded buffer. A retention policy must decide which records are most valuable to preserve for later inspection or analysis.
 
----
+## Policies compared
 
-## Overview
+The repository includes implementations of:
 
-Telemetry systems can produce more measurements than a resource-constrained device can retain. A retention policy decides which records remain in a limited buffer and which records are evicted.
+- Least Recently Used (LRU)
+- First In, First Out (FIFO)
+- Least Frequently Used (LFU)
+- CLOCK
+- GreedyDual
+- Simplified Adaptive Replacement Cache (ARC)
+- UtilityAware (proposed)
 
-Common strategies such as LRU, FIFO, LFU, CLOCK, GreedyDual, and ARC rely on recency, arrival order, or access frequency. This project explores a utility-aware alternative that considers the importance of telemetry records when making retention decisions.
+## Simulation flow
 
-## Policies Implemented
-
-- **LRU** — evicts the least recently used record.
-- **FIFO** — evicts the earliest inserted record.
-- **LFU** — uses access frequency.
-- **CLOCK** — approximates recency with a reference-bit mechanism.
-- **GreedyDual** — uses a cost-aware priority.
-- **ARC (simplified)** — combines recency and frequency signals.
-- **UtilityAware** — ranks records using a utility score.
-
-## Pilot Results
-
-The repository's current README records the following pilot comparison at N = 2,000 and 10% buffer capacity:
-
-| Policy | Retention accuracy | High-utility hit ratio |
-|---|---:|---:|
-| LRU | 0.1035 | 0.00 |
-| FIFO | 0.1035 | 0.00 |
-| LFU | 0.1035 | 0.00 |
-| CLOCK | 0.1062 | 0.00 |
-| GreedyDual | 0.1035 | 0.00 |
-| ARC (simplified) | 0.1035 | 0.00 |
-| **UtilityAware** | **0.2214** | **1.00** |
-
-These are pilot results from the documented run, not a general performance guarantee. Consult the notebook and result files for the experimental context and limitations.
-
-## Evaluation Metrics
-
-- **Retention accuracy** — how much of the stream's total importance is represented in the retained buffer.
-- **High-utility hit ratio** — the fraction of high-importance records retained.
-- **Policy comparison** — evaluates the proposed policy against conventional eviction baselines.
-
-## Project Structure
+The project defines a shared `Record` structure and an `EvictionPolicy` interface, allowing different policies to run through the same simulator.
 
 ```text
-.
-├── src/
-│   ├── schema.py
-│   ├── data_loader.py
-│   ├── policies/
-│   │   ├── arc.py
-│   │   ├── clock.py
-│   │   ├── fifo.py
-│   │   ├── greedy_dual.py
-│   │   ├── lfu.py
-│   │   ├── lru.py
-│   │   └── utility_aware.py
-│   └── simulation/
-│       ├── metrics.py
-│       └── simulator.py
-├── results/
-│   └── results.csv
-├── requirements.txt
-└── README.md
+Incoming telemetry stream
+          |
+          v
+  Record / importance loader
+          |
+          v
+   Bounded-buffer simulator
+          |
+          +---- policy decision
+          |       ├── retain
+          |       └── evict
+          v
+ Retention and timing metrics
 ```
 
-## Getting Started
+## Repository structure
+
+```text
+src/
+├── schema.py              # Record and EvictionPolicy contract
+├── data_loader.py         # Data loading and importance derivation
+├── policies/
+│   ├── arc.py
+│   ├── clock.py
+│   ├── fifo.py
+│   ├── greedy_dual.py
+│   ├── lfu.py
+│   ├── lru.py
+│   └── utility_aware.py
+└── simulation/
+    ├── metrics.py
+    └── simulator.py
+requirements.txt
+results/
+```
+
+## Getting started
 
 ### Requirements
 
-- Python 3.9+
-- pip
-
-### Installation
+- Python 3.10+
+- pandas
+- NumPy
+- Matplotlib
 
 ```bash
 git clone https://github.com/blank-josh/utility-aware-retention.git
 cd utility-aware-retention
-
 python -m venv .venv
-```
 
-Activate the environment:
-
-```bash
 # Windows
-.venv\Scripts\activate
+.venv\\Scripts\\activate
 
 # macOS / Linux
 source .venv/bin/activate
-```
 
-Install dependencies:
-
-```bash
 pip install -r requirements.txt
 ```
 
-The repository contains policy modules and simulation components. Use the notebook-based workflow and source modules to inspect and reproduce the documented experiment; a standalone command-line benchmark runner is not included in this repository snapshot.
+The tracked repository contains the policy and simulation modules, but no top-level experiment runner. Use the simulator through a Python entry point or notebook in your working copy.
 
-## Research Context
+## Evaluation
 
-This project investigates a practical question: when a telemetry buffer cannot store every incoming record, can a policy preserve more analytically important information than conventional eviction strategies?
+The project includes retention-oriented metrics such as retained importance and high-utility retention, alongside eviction decision-time measurements. For every comparison, report the stream length, buffer capacity, workload, seed, and importance configuration.
 
-The work provides an experimental foundation for studying retention quality in resource-constrained monitoring systems.
+## Methodological considerations
 
-## Limitations and Next Steps
-
-- Expand evaluation across additional datasets and workload patterns.
-- Report results across multiple random seeds.
-- Add ablation studies for the utility score.
-- Measure eviction-decision overhead as buffer capacity increases.
-- Validate behaviour against real access traces where available.
-- Optimize the policy before making edge-deployment scalability claims.
-
-## Authors
-
-G Joshika and Sneh Dongle.
+- Run every policy against the same input stream and capacity.
+- Keep importance derivation consistent across policies.
+- Model accesses as explicit events rather than assuming insertion means a record was read.
+- Report decision-time overhead as well as retention quality.
 
 ## License
 
-No license is currently specified in this repository. Unless a license is added, standard copyright restrictions apply.
+No license file is currently listed. Add an explicit license before granting reuse or redistribution rights.
