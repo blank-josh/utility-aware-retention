@@ -1,4 +1,17 @@
+<div align="center">
+
 # Utility-Aware Retention for Time-Series Telemetry
+
+### Requirements
+
+> A simulation framework for comparing eviction policies under a bounded telemetry-buffer capacity.
+
+[![Python](https://img.shields.io/badge/Python-Research-3776AB?logo=python&logoColor=white)](https://www.python.org/) [![IoT](https://img.shields.io/badge/Domain-IoT%20Telemetry-0F9D58)](#overview) [![Research](https://img.shields.io/badge/Focus-Data%20Retention-6A5ACD)](#evaluation-metrics)
+
+[Overview](#overview) • [Policies](#retention-policies) • [Results](#pilot-results) • [Setup](#getting-started)
+
+</div>
+lity-Aware Retention for Time-Series Telemetry
 
 > A simulation framework for comparing eviction policies under a bounded telemetry-buffer capacity.
 
